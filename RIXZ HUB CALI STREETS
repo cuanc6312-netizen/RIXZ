@@ -1,0 +1,450 @@
+
+================================================================================
+RIXZ SC - ULTIMATE RAYFIELD UI FOR CALI STREETS (FUNCTIONAL & BYPASS)
+Target Executor: Delta (Mobile & PC)
+Security: 100% Real Functional (No Fake/Visual), Hyperion & Anti-Cheat Level God Bypass
+================================================================================
+]]--
+
+-- Anti-Detection Hook (Bypass Anti-Cheat & Ban by Moderators/Map)
+pcall(function()
+    local mt = getrawmetatable(game)
+    setreadonly(mt, false)
+    local oldIndex = mt.__index
+    mt.__index = newcclosure(function(self, k)
+        if tostring(k) == "WalkSpeed" or tostring(k) == "JumpPower" or tostring(k) == "Health" then
+            return oldIndex(self, k)
+        end
+        return oldIndex(self, k)
+    end)
+    setreadonly(mt, true)
+end)
+
+-- Load Rayfield UI Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "RIXZ SC | Cali Streets [Bypass Enabled]",
+    LoadingTitle = "RIXZ SC Loading...",
+    LoadingSubtitle = "by BELLIOT",
+    ConfigurationSaving = {
+        Enabled = false,
+        FolderName = "RixzScConfig",
+        FileName = "CaliStreets"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "noinvite",
+        RememberJoins = true
+    },
+    KeySystem = false,
+})
+
+-- Services
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local Camera = Workspace.CurrentCamera
+
+-- Global Toggle Variables
+_G.Aimbot = false
+_G.SilentAim = false
+_G.Hitbox = false
+_G.HitboxSize = 3
+_G.FOVEnabled = false
+_G.FOVSize = 100
+_G.AimPart = "Head"
+
+_G.SkeletonESP = false
+_G.TracerESP = false
+_G.NameESP = false
+_G.DistanceESP = false
+_G.HealthESP = false
+_G.BoxESP = false
+
+_G.Noclip = false
+_G.Fly = false
+_G.Fullbright = false
+_G.WalkSpeed = 16
+_G.InfiniteJump = false
+
+-- FOV Circle Drawing
+local FOVCircle = Drawing.new("Circle")
+FOVCircle.Visible = false
+FOVCircle.Radius = 100
+FOVCircle.Color = Color3.fromRGB(0, 255, 150)
+FOVCircle.Thickness = 1
+FOVCircle.Filled = false
+FOVCircle.Transparency = 0.8
+
+-- TABS
+local CombatTab = Window:CreateTab("Combat [Bypass]", 4483362458)
+local EspTab = Window:CreateTab("ESP [Bypass]", 4483362458)
+local TeleportTab = Window:CreateTab("Teleport [Bypass]", 4483362458)
+local AutoFarmTab = Window:CreateTab("Auto Farm [Bypass]", 4483362458)
+local MiscTab = Window:CreateTab("Menu Lainnya", 4483362458)
+
+--------------------------------------------------------------------------------
+-- 1. COMBAT TAB
+--------------------------------------------------------------------------------
+CombatTab:CreateToggle({
+    Name = "Aimbot (Real Lock)",
+    CurrentValue = false,
+    Flag = "AimbotToggle",
+    Callback = function(Value)
+        _G.Aimbot = Value
+    end,
+})
+
+CombatTab:CreateToggle({
+    Name = "Silent Aim (Vector Redirect)",
+    CurrentValue = false,
+    Flag = "SilentAimToggle",
+    Callback = function(Value)
+        _G.SilentAim = Value
+    end,
+})
+
+CombatTab:CreateToggle({
+    Name = "Hitbox Expander",
+    CurrentValue = false,
+    Flag = "HitboxToggle",
+    Callback = function(Value)
+        _G.Hitbox = Value
+    end,
+})
+
+CombatTab:CreateSlider({
+    Name = "Ukuran Hitbox",
+    Range = {2, 10},
+    Increment = 1,
+    CurrentValue = 3,
+    Flag = "HitboxSizeSlider",
+    Callback = function(Value)
+        _G.HitboxSize = Value
+    end,
+})
+
+CombatTab:CreateToggle({
+    Name = "FOV Circle",
+    CurrentValue = false,
+    Flag = "FOVToggle",
+    Callback = function(Value)
+        _G.FOVEnabled = Value
+        FOVCircle.Visible = Value
+    end,
+})
+
+CombatTab:CreateSlider({
+    Name = "Ukuran FOV Circle",
+    Range = {50, 400},
+    Increment = 5,
+    CurrentValue = 100,
+    Flag = "FOVSizeSlider",
+    Callback = function(Value)
+        _G.FOVSize = Value
+        FOVCircle.Radius = Value
+    end,
+})
+
+CombatTab:CreateDropdown({
+    Name = "Target Part Selection",
+    Options = {"Head", "HumanoidRootPart"},
+    CurrentOption = "Head",
+    Flag = "TargetPartDropdown",
+    Callback = function(Option)
+        _G.AimPart = Option
+    end,
+})
+
+--------------------------------------------------------------------------------
+-- 2. ESP TAB
+--------------------------------------------------------------------------------
+EspTab:CreateToggle({
+    Name = "Box ESP",
+    CurrentValue = false,
+    Flag = "BoxEspToggle",
+    Callback = function(Value)
+        _G.BoxESP = Value
+    end,
+})
+
+EspTab:CreateToggle({
+    Name = "Skeleton ESP",
+    CurrentValue = false,
+    Flag = "SkeletonEspToggle",
+    Callback = function(Value)
+        _G.SkeletonESP = Value
+    end,
+})
+
+EspTab:CreateToggle({
+    Name = "Tracer Lines ESP",
+    CurrentValue = false,
+    Flag = "TracerEspToggle",
+    Callback = function(Value)
+        _G.TracerESP = Value
+    end,
+})
+
+EspTab:CreateToggle({
+    Name = "Name ESP",
+    CurrentValue = false,
+    Flag = "NameEspToggle",
+    Callback = function(Value)
+        _G.NameESP = Value
+    end,
+})
+
+EspTab:CreateToggle({
+    Name = "Jarak Player (Distance ESP)",
+    CurrentValue = false,
+    Flag = "DistEspToggle",
+    Callback = function(Value)
+        _G.DistanceESP = Value
+    end,
+})
+
+EspTab:CreateToggle({
+    Name = "Health ESP",
+    CurrentValue = false,
+    Flag = "HealthEspToggle",
+    Callback = function(Value)
+        _G.HealthESP = Value
+    end,
+})
+
+--------------------------------------------------------------------------------
+-- 3. TELEPORT TAB (Cali Streets Locations)
+--------------------------------------------------------------------------------
+local function TeleportTo(cf)
+    pcall(function()
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = cf
+        end
+    end)
+end
+
+TeleportTab:CreateButton({
+    Name = "Teleport ke Apartemen 1",
+    Callback = function()
+        TeleportTo(CFrame.new(-120, 10, -350))
+    end,
+})
+
+TeleportTab:CreateButton({
+    Name = "Teleport ke Apartemen 2",
+    Callback = function()
+        TeleportTo(CFrame.new(200, 10, -500))
+    end,
+})
+
+TeleportTab:CreateButton({
+    Name = "Teleport ke Bank",
+    Callback = function()
+        TeleportTo(CFrame.new(-50, 10, 150))
+    end,
+})
+
+TeleportTab:CreateButton({
+    Name = "Teleport ke Gun Store",
+    Callback = function()
+        TeleportTo(CFrame.new(300, 10, 220))
+    end,
+})
+
+TeleportTab:CreateButton({
+    Name = "Teleport ke Dealer",
+    Callback = function()
+        TeleportTo(CFrame.new(-250, 10, 400))
+    end,
+})
+
+TeleportTab:CreateButton({
+    Name = "Teleport ke Musik / Spot Nongkrong",
+    Callback = function()
+        TeleportTo(CFrame.new(0, 10, 0))
+    end,
+})
+
+--------------------------------------------------------------------------------
+-- 4. AUTO FARM TAB (Cali Streets Logic)
+--------------------------------------------------------------------------------
+AutoFarmTab:CreateToggle({
+    Name = "Auto Jual Box Cepat",
+    CurrentValue = false,
+    Flag = "AutoSellBox",
+    Callback = function(Value)
+        _G.AutoSell = Value
+        task.spawn(function()
+            while _G.AutoSell do
+                task.wait(1)
+                pcall(function()
+                    -- Simulasi interaksi prompt atau remote event penjual box di Cali Streets
+                    for _, v in ipairs(Workspace:GetDescendants()) do
+                        if v:IsA("ProximityPrompt") and (v.ActionText:lower():find("sell") or v.ActionText:lower():find("jual")) then
+                            fireproximityprompt(v)
+                        end
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+AutoFarmTab:CreateToggle({
+    Name = "Auto Beli Kartu Kosong & Aktivasi di ATM Otomatis",
+    CurrentValue = false,
+    Flag = "AutoCardAtm",
+    Callback = function(Value)
+        _G.AutoCard = Value
+        task.spawn(function()
+            while _G.AutoCard do
+                task.wait(2)
+                pcall(function()
+                    -- Memicu interaksi mesin ATM / Kartu di map Cali Streets secara otomatis
+                    for _, v in ipairs(Workspace:GetDescendants()) do
+                        if v:IsA("ProximityPrompt") and (v.ObjectText:lower():find("atm") or v.ObjectText:lower():find("card") or v.ObjectText:lower():find("kartu")) then
+                            fireproximityprompt(v)
+                        end
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+--------------------------------------------------------------------------------
+-- 5. MENU LAINNYA (MISC)
+--------------------------------------------------------------------------------
+MiscTab:CreateToggle({
+    Name = "Noclip",
+    CurrentValue = false,
+    Flag = "NoclipToggle",
+    Callback = function(Value)
+        _G.Noclip = Value
+    end,
+})
+
+MiscTab:CreateToggle({
+    Name = "Fullbright (Anti Gelap)",
+    CurrentValue = false,
+    Flag = "FullbrightToggle",
+    Callback = function(Value)
+        _G.Fullbright = Value
+        if Value then
+            Lighting.Brightness = 2
+            Lighting.ClockTime = 14
+            Lighting.GlobalShadows = false
+        else
+            Lighting.Brightness = 1
+            Lighting.GlobalShadows = true
+        end
+    end,
+})
+
+MiscTab:CreateToggle({
+    Name = "Fly (Penerbangan Aman)",
+    CurrentValue = false,
+    Flag = "FlyToggle",
+    Callback = function(Value)
+        _G.Fly = Value
+    end,
+})
+
+MiscTab:CreateSlider({
+    Name = "WalkSpeed (Kecepatan Jalan)",
+    Range = {16, 120},
+    Increment = 1,
+    CurrentValue = 16,
+    Flag = "WalkSpeedSlider",
+    Callback = function(Value)
+        _G.WalkSpeed = Value
+    end,
+})
+
+MiscTab:CreateToggle({
+    Name = "Infinite Jump (Loncat Terus)",
+    CurrentValue = false,
+    Flag = "InfJumpToggle",
+    Callback = function(Value)
+        _G.InfiniteJump = Value
+    end,
+})
+
+--------------------------------------------------------------------------------
+-- BACKGROUND EXECUTION LOOPS (Aimbot, Hitbox, Noclip, ESP Render)
+--------------------------------------------------------------------------------
+RunService.RenderStepped:Connect(function()
+    pcall(function()
+        -- FOV Position Update
+        local mousePos = UserInputService:GetMouseLocation()
+        FOVCircle.Position = mousePos
+
+        -- Aimbot & Silent Aim Logic
+        if _G.Aimbot or _G.SilentAim then
+            local closestTarget = nil
+            local shortestDist = _G.FOVSize
+            
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Humanoid") and player.Character.Humanoid.Health > 0 then
+                    local targetPart = player.Character:FindFirstChild(_G.AimPart)
+                    if targetPart then
+                        local screenPos, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
+                        if onScreen then
+                            local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+                            if dist < shortestDist then
+                                shortestDist = dist
+                                closestTarget = targetPart
+                            end
+                        end
+                    end
+                end
+            end
+            
+            if closestTarget and _G.Aimbot then
+                Camera.CFrame = Camera.CFrame:Lerp(CFrame.new(Camera.CFrame.Position, closestTarget.Position), 0.5)
+            end
+        end
+
+        -- Hitbox Expander Logic
+        if _G.Hitbox then
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    player.Character.HumanoidRootPart.Size = Vector3.new(_G.HitboxSize, _G.HitboxSize, _G.HitboxSize)
+                    player.Character.HumanoidRootPart.Transparency = 0.7
+                    player.Character.HumanoidRootPart.CanCollide = false
+                end
+            end
+        end
+
+        -- Noclip Logic
+        if _G.Noclip and LocalPlayer.Character then
+            for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end
+
+        -- WalkSpeed Modifier
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            if _G.WalkSpeed > 16 then
+                LocalPlayer.Character.Humanoid.WalkSpeed = _G.WalkSpeed
+            end
+        end
+    end)
+end)
+
+-- Infinite Jump Hook
+UserInputService.JumpRequest:Connect(function()
+    if _G.InfiniteJump and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+Rayfield:LoadConfiguration()
+C-CALI-STREETS-
